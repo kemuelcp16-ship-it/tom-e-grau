@@ -2,19 +2,26 @@
   "id": "/tom-e-grau/",
   "name": "Tom & Grau - Teoria Musical",
   "short_name": "Tom & Grau",
-  "description": "Treino prático de teoria musical, intervalos, acordes e harmonia funcional.",
+  "description": "Treino prático de teoria musical, intervalos, acordes, modos gregos e harmonia funcional.",
   "start_url": "/tom-e-grau/index.html",
   "scope": "/tom-e-grau/",
   "display": "standalone",
   "background_color": "#090d16",
   "theme_color": "#111827",
   "orientation": "portrait",
+  "categories": ["education", "music"],
   "icons": [
     {
       "src": "/tom-e-grau/icon.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/tom-e-grau/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
