@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tom & Grau - Teoria Musical</title>
+<link rel="manifest" href="manifest.json" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: linear-gradient(160deg, #090d16 0%, #131b2e 100%); color: #f8fafc; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+  #goatSplash { position: fixed; inset: 0; background: radial-gradient(circle at center, #131b2e 0%, #05080f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 99; cursor: pointer; text-align: center; padding: 24px; transition: opacity 0.5s ease; }
+  #goatSplash.hide { opacity: 0; pointer-events: none; }
+  .goat-emoji { font-size: 5.5rem; animation: shakeGoat 0.4s infinite alternate; display: inline-block; }
+  @keyframes shakeGoat { 0% { transform: rotate(-10deg) scale(1); } 100% { transform: rotate(10deg) scale(1.12); } }
+  .goat-scream { font-size: 1.5rem; font-weight: 900; color: #38bdf8; margin-top: 12px; letter-spacing: 2px; }
+  .goat-sub { font-size: 0.85rem; color: #94a3b8; margin-top: 8px; }
+  .screen { width: 100%; max-width: 500px; display: none; flex-direction: column; gap: 12px; }
+  .screen.active { display: flex; }
+  .header { text-align: center; }
+  .title { font-size: 1.65rem; font-weight: 900; color: #38bdf8; letter-spacing: 0.5px; }
+  .subtitle { font-size: 0.9rem; color: #94a3b8; margin-top: 4px; }
+  .xp-home { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 800; display: inline-block; margin-top: 8px; }
+  .card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 16px; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+  .check-group { display: flex; flex-direction: column; gap: 9px; margin-top: 10px; }
+  .check-item { display: flex; align-items: center; gap: 12px; background: #0f172a; padding: 11px 14px; border-radius: 12px; border: 2px solid #334155; cursor: pointer; transition: 0.2s; }
+  .check-item:has(input:checked) { border-color: #38bdf8; background: #16243d; }
+  .check-item input { width: 20px; height: 20px; accent-color: #38bdf8; cursor: pointer; }
+  .check-info strong { display: block; font-size: 0.98rem; color: #f8fafc; }
+  .check-info span { font-size: 0.76rem; color: #94a3b8; line-height: 1.3; display: block; margin-top: 2px; }
+  .music-toggle-box { display: flex; align-items: center; justify-content: space-between; background: #1e293b; border: 1px solid #334155; padding: 10px 14px; border-radius: 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+  .music-toggle-box input { width: 18px; height: 18px; accent-color: #10b981; cursor: pointer; }
+  .score-bar { background: linear-gradient(90deg, #0284c7, #10b981); color: #fff; font-weight: 800; padding: 10px 14px; border-radius: 14px; font-size: 0.92rem; display: flex; justify-content: space-between; align-items: center; }
+  .music-pill { background: rgba(9, 13, 22, 0.45); padding: 4px 10px; border-radius: 20px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; cursor: pointer; }
+  .music-pill input { accent-color: #38bdf8; cursor: pointer; }
+  .stats { display: flex; justify-content: space-between; font-size: 0.82rem; color: #94a3b8; padding: 0 4px; }
+  .question-box { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 22px 16px; text-align: center; font-size: 1.2rem; font-weight: 700; line-height: 1.4; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+  .badges-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .badge { font-size: 0.7rem; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; font-weight: 800; letter-spacing: 0.5px; }
+  .badge-1 { background: #065f46; color: #6ee7b7; }
+  .badge-2 { background: #92400e; color: #fcd34d; }
+  .badge-3 { background: #7f1d1d; color: #fca5a5; }
+  .badge-cat { background: #1e3a8a; color: #93c5fd; }
+  .options { display: flex; flex-direction: column; gap: 9px; }
+  .option-btn { background: #1e293b; border: 2px solid #334155; border-radius: 12px; color: #f8fafc; padding: 13px 15px; font-size: 1.02rem; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .option-btn:hover:not(:disabled) { border-color: #38bdf8; background: #263349; }
+  .option-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .option-letter { background: #38bdf8; color: #090d16; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+  .option-btn.correct { background: #065f46 !important; border-color: #10b981 !important; }
+  .option-btn.wrong { background: #7f1d1d !important; border-color: #ef4444 !important; }
+  .helps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .help-btn { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 11px 4px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; text-align: center; }
+  .help-btn:disabled { opacity: 0.3; border-color: #475569; color: #64748b; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(90deg, #0284c7, #10b981); color: #fff; border: none; padding: 15px 24px; border-radius: 12px; font-weight: 800; font-size: 1.05rem; cursor: pointer; width: 100%; }
+  .modal { position: fixed; inset: 0; background: rgba(9, 13, 22, 0.9); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+  .modal-content { background: #1e293b; border: 2px solid #38bdf8; border-radius: 16px; padding: 24px; max-width: 400px; width: 100%; text-align: center; }
+  .modal-content h2 { color: #38bdf8; margin-bottom: 12px; }
+  .modal-content p { margin-bottom: 20px; line-height: 1.5; color: #cbd5e1; white-space: pre-line; }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="fundo.mp3" loop preload="auto"></audio>
+<audio id="goatAudio" src="bee.mp3" preload="auto"></audio>
+
+<div id="goatSplash" onclick="ativarCabrinha()">
+  <div class="goat-emoji">🐐</div>
+  <div class="goat-scream">BÉÉÉÉÉÉ!</div>
+  <div class="goat-sub">Toque na cabrinha para entrar</div>
+</div>
+
+<div class="screen active" id="startScreen">
+  <div class="header">
+    <div class="title">🎹 Tom & Grau</div>
+    <div class="subtitle">Treino de Teoria Musical Prática</div>
+    <div class="xp-home" id="homeXpDisplay">XP Salvo: 0 • Aprendiz</div>
+  </div>
+  <div class="card">
+    <div style="font-weight: 700; color: #cbd5e1;">Marque os níveis para combinar:</div>
+    <div class="check-group">
+      <label class="check-item">
+        <input type="checkbox" id="chkIniciante" checked />
+        <div class="check-info">
+          <strong>🟢 Iniciante</strong>
+          <span>Intervalos básicos (2ªM, 3ªM, 5ªJ), cifras, tríades, escala maior, graus e dinâmica</span>
+        </div>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="chkIntermediario" />
+        <div class="check-info">
+          <strong>🟡 Intermediário</strong>
+          <span>Intervalos menores/7ªs, inversões, escalas menores, acordes sus, tétrades, campo harmônico e cadências</span>
+        </div>
+      </label>
+      <label class="check-item">
+        <input type="checkbox" id="chkAvancado" />
+        <div class="check-info">
+          <strong>🔴 Avançado</strong>
+          <span>Aumentados/diminutos, tensões (9ª/11ª/13ª), modos gregos, escalas exóticas, SubV7 e empréstimo modal</span>
+        </div>
+      </label>
+    </div>
+  </div>
+  <label class="music-toggle-box">
+    <span>🎵 Música de fundo</span>
+    <input type="checkbox" id="chkMusicaHome" checked onchange="alternarMusica(this.checked)" />
+  </label>
+  <button class="btn-primary" onclick="iniciarPartida()">▶ Iniciar Desafio</button>
+</div>
+
+<div class="screen" id="gameScreen">
+  <div class="score-bar">
+    <span id="scoreDisplay">XP: 0</span>
+    <span id="recordDisplay">Aprendiz</span>
+    <label class="music-pill">
+      <input type="checkbox" id="chkMusicaGame" checked onchange="alternarMusica(this.checked)" />
+      <span>🎵 Música</span>
+    </label>
+  </div>
+  <div class="stats">
+    <span id="levelDisplay">Questão 1 de 16</span>
+    <span id="activeModes">Mix</span>
+  </div>
+  <div class="question-box">
+    <div class="badges-row">
+      <span class="badge badge-1" id="levelBadge">Iniciante</span>
+      <span class="badge badge-cat" id="catBadge">Intervalos</span>
+    </div>
+    <div id="questionText">Carregando...</div>
+  </div>
+  <div class="options" id="optionsContainer"></div>
+  <div class="helps">
+    <button class="help-btn" id="btnCortar" onclick="cortarOpcoes()">✂️ Cortar</button>
+    <button class="help-btn" id="btnDica" onclick="mostrarDica()">💡 Dica</button>
+    <button class="help-btn" id="btnTrocar" onclick="trocarPergunta()">🔄 Trocar (3)</button>
+    <button class="help-btn" onclick="voltarMenu()">⚙️ Níveis</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2 id="modalTitle">Título</h2>
+    <p id="modalText">Mensagem</p>
+    <button class="btn-primary" onclick="fecharModal()">Continuar</button>
+  </div>
+</div>
+<script>
+  const tabela = {
+    "C":  "Db|D|Eb|E|F|F#|Gb|G|G#|Ab|A|Bb|B",
+    "D":  "Eb|E|F|F#|G|G#|Ab|A|A#|Bb|B|C|C#",
+    "E":  "F|F#|G|G#|A|A#|Bb|B|B#|C|C#|D|D#",
+    "F":  "Gb|G|Ab|A|Bb|B|Cb|C|C#|Db|D|Eb|E",
+    "G":  "Ab|A|Bb|B|C|C#|Db|D|D#|Eb|E|F|F#",
+    "A":  "Bb|B|C|C#|D|D#|Eb|E|E#|F|F#|G|G#",
+    "B":  "C|C#|D|D#|E|E#|F|F#|Fx|G|G#|A|A#",
+    "Db": "Ebb|Eb|Fb|F|Gb|G|Abb|Ab|A|Bbb|Bb|Cb|C",
+    "Eb": "Fb|F|Gb|G|Ab|A|Bbb|Bb|B|Cb|C|Db|D",
+    "F#": "G|G#|A|A#|B|B#|C|C#|Cx|D|D#|E|E#",
+    "Ab": "Bbb|Bb|Cb|C|Db|D|Ebb|Eb|E|Fb|F|Gb|G",
+    "Bb": "Cb|C|Db|D|Eb|E|Fb|F|F#|Gb|G|Ab|A"
+  };
+
+  const nomesInt = "2ª menor|2ª maior|3ª menor|3ª maior|4ª justa|4ª aumentada|5ª diminuta|5ª justa|5ª aumentada|6ª menor|6ª maior|7ª menor|7ª maior".split("|");
+  const dicasInt = "Meio tom (1 semitom) acima.|1 tom (2 semitons) acima.|1 tom e meio (3 semitons) acima.|2 tons (4 semitons) acima.|2 tons e meio (5 semitons) acima.|3 tons (trítono) acima.|3 tons (5ª justa menos meio tom).|3 tons e meio (7 semitons) acima.|4 tons (5ª justa mais meio tom).|4 tons (8 semitons) acima.|4 tons e meio (9 semitons) acima.|1 tom abaixo da oitava.|Meio tom abaixo da oitava.".split("|");
+  const notasPool = "C|C#|Db|D|D#|Eb|E|F|F#|Gb|G|G#|Ab|A|A#|Bb|B|Cb|Fb|B#|E#".split("|");
+
+  const fixas = new Array(
+    { n: 1, cat: "Cifras", q: "Qual cifra representa Lá Menor?", op: "Am|A|Ab|A7", c: "Am", d: "Acordes menores levam 'm' minúsculo após a cifra." },
+    { n: 1, cat: "Cifras", q: "Qual cifra representa Sol Maior?", op: "G|S|Gm|C", c: "G", d: "Na cifra internacional, Sol é representado por G." },
+    { n: 1, cat: "Enarmonia", q: "Qual nota é enarmônica de C#?", op: "Db|D|Cb|B#", c: "Db", d: "C# e Db têm o mesmo som com nomes diferentes." },
+    { n: 1, cat: "Enarmonia", q: "Qual nota é enarmônica de Fb?", op: "E|F|Eb|D#", c: "E", d: "Entre Mi e Fá há apenas meio tom, logo Fb = E." },
+    { n: 1, cat: "Tríades", q: "Quais notas formam a tríade de C?", op: "C - E - G|C - Eb - G|C - D - G|C - F - A", c: "C - E - G", d: "Tríade maior: Tônica + 3ª Maior + 5ª Justa." },
+    { n: 1, cat: "Tríades", q: "Quais notas formam a tríade de Am?", op: "A - C - E|A - C# - E|A - D - E|A - C - F", c: "A - C - E", d: "Tríade menor: Tônica + 3ª Menor + 5ª Justa." },
+    { n: 1, cat: "Tríades", q: "Quais notas formam a tríade de D?", op: "D - F# - A|D - F - A|D - G - A|D - F# - B", c: "D - F# - A", d: "A 3ª maior de D é F# e a 5ª justa é A." },
+    { n: 1, cat: "Graus", q: "Como é chamado o V grau de uma escala?", op: "Dominante|Subdominante|Mediante|Sensível", c: "Dominante", d: "I = Tônica, IV = Subdominante, V = Dominante." },
+    { n: 1, cat: "Graus", q: "Como é chamado o VII grau da escala maior?", op: "Sensível|Mediante|Supertônica|Submediante", c: "Sensível", d: "O VII grau fica meio tom abaixo da tônica e pede resolução." },
+    { n: 1, cat: "Escalas", q: "Qual é a estrutura de tons e semitons da Escala Maior?", op: "T-T-ST-T-T-T-ST|T-ST-T-T-ST-T-T|T-T-T-ST-T-T-ST|T-ST-T-T-T-ST-T", c: "T-T-ST-T-T-T-ST", d: "Semitons naturais ocorrem entre os graus III-IV e VII-VIII." },
+    { n: 1, cat: "Propriedades", q: "Qual propriedade do som diferencia notas graves e agudas?", op: "Altura|Intensidade|Timbre|Duração", c: "Altura", d: "Altura refere-se à frequência (grave/agudo); intensidade é o volume." },
+    { n: 1, cat: "Propriedades", q: "Qual propriedade permite distinguir um violão de um piano tocando a mesma nota?", op: "Timbre|Altura|Intensidade|Andamento", c: "Timbre", d: "Timbre é a 'identidade' ou cor sonora de cada instrumento." },
+    { n: 1, cat: "Dinâmica", q: "O que significa a sigla BPM na música?", op: "Batidas por minuto|Baixos por música|Compassos médios|Blocos por medida", c: "Batidas por minuto", d: "BPM mede a velocidade (andamento) do pulso musical." },
+    { n: 1, cat: "Dinâmica", q: "Na dinâmica musical, o que significa o termo 'Pianissimo' (pp)?", op: "Muito suave|Muito forte|Muito rápido|Muito lento", c: "Muito suave", d: "Piano (p) = suave; Pianissimo (pp) = muito suave." },
+
+    { n: 2, cat: "Relativas", q: "Qual é a relativa menor de C Maior?", op: "Am|Em|Dm|Gm", c: "Am", d: "A relativa menor fica uma 3ª menor abaixo (6º grau)." },
+    { n: 2, cat: "Relativas", q: "Qual é a relativa maior de F#m?", op: "A|D|E|B", c: "A", d: "Suba uma 3ª menor (1 tom e meio) a partir de F#." },
+    { n: 2, cat: "Acordes Sus", q: "Qual nota substitui a terça no acorde Csus4?", op: "F (4ª Justa)|D (2ª Maior)|G (5ª Justa)|Bb (7ª Menor)", c: "F (4ª Justa)", d: "No acorde sus4, a terça é suspensa e substituída pela 4ª justa." },
+    { n: 2, cat: "Acordes Sus", q: "Quais notas formam o acorde Dsus2?", op: "D - E - A|D - F# - A|D - G - A|D - F - A", c: "D - E - A", d: "No acorde sus2, a terça é substituída pela 2ª maior (E)." },
+    { n: 2, cat: "Ciclo das Quintas", q: "Seguindo o Ciclo das Quintas ascendente a partir de C, qual é o próximo tom?", op: "G|F|D|A", c: "G", d: "Conte uma 5ª justa acima de Dó: Dó, Ré, Mi, Fá, Sol." },
+    { n: 2, cat: "Escalas Menores", q: "O que diferencia a Escala Menor Harmônica da Menor Natural?", op: "7º grau elevado em meio tom|6º grau elevado em meio tom|3º grau maior|5º grau diminuto", c: "7º grau elevado em meio tom", d: "A menor harmônica ganha uma sensível (7ªM) para criar um V7 dominante." },
+    { n: 2, cat: "Escalas Menores", q: "Na Escala Menor Melódica (ascendente), quais graus são elevados?", op: "6º e 7º graus|Apenas o 7º grau|3º e 6º graus|2º e 7º graus", c: "6º e 7º graus", d: "Eleva-se o 6º e o 7º graus para evitar o salto de 2ª aumentada." },
+    { n: 2, cat: "Inversões", q: "Ao inverter uma Terça Maior, qual intervalo obtemos?", op: "Sexta Menor|Sexta Maior|Quinta Justa|Terça Menor", c: "Sexta Menor", d: "A soma dos graus dá 9, e Maior inverte para Menor." },
+    { n: 2, cat: "Inversões", q: "Ao inverter uma Quarta Justa, qual intervalo obtemos?", op: "Quinta Justa|Quinta Diminuta|Sexta Maior|Terça Maior", c: "Quinta Justa", d: "4 + 5 = 9, e intervalos Justos permanecem Justos na inversão." },
+    { n: 2, cat: "Tétrades", q: "Quais notas formam o acorde G7?", op: "G - B - D - F|G - B - D - F#|G - Bb - D - F|G - C - D - F", c: "G - B - D - F", d: "Tríade maior de G + 7ª menor (F)." },
+    { n: 2, cat: "Tétrades", q: "Quais notas formam Cmaj7?", op: "C - E - G - B|C - E - G - Bb|C - Eb - G - B|C - E - A - B", c: "C - E - G - B", d: "Tríade maior de C + 7ª maior (B)." },
+    { n: 2, cat: "Inversão Acorde", q: "No acorde cifrado como C/E, qual nota está no baixo?", op: "Mi (3ª do acorde)|Dó (Fundamental)|Sol (5ª do acorde)|Si (7ª do acorde)", c: "Mi (3ª do acorde)", d: "A letra após a barra indica a nota mais grave (1ª inversão)." },
+    { n: 2, cat: "Campo Harmônico", q: "Qual é a qualidade do III grau no Campo Harmônico Maior?", op: "Menor (iiim7)|Maior (IIImaj7)|Meio-diminuto|Dominante", c: "Menor (iiim7)", d: "Campo Maior: I, ii, iii, IV, V, vi, vii°." },
+    { n: 2, cat: "Cadências", q: "A progressão harmônica V -> I é chamada de qual cadência?", op: "Cadência Autêntica (Perfeita)|Cadência Plagal|Cadência Deceptiva|Meia Cadência", c: "Cadência Autêntica (Perfeita)", d: "É a resolução mais forte da música tonal (Dominante para Tônica)." },
+    { n: 2, cat: "Cadências", q: "A progressão IV -> I (muito usada no 'Amém') é chamada de:", op: "Cadência Plagal|Cadência Perfeita|Cadência Rota|Cadência Frígia", c: "Cadência Plagal", d: "Subdominante (IV) resolvendo direto na Tônica (I)." },
+    { n: 3, cat: "Tétrades", q: "Quais notas formam Bm7(b5)?", op: "B - D - F - A|B - D - F# - A|B - D - F - Ab|B - Eb - F - A", c: "B - D - F - A", d: "Meio-diminuto: Tônica + 3ªm + 5ªDim + 7ªm." },
+    { n: 3, cat: "Tétrades", q: "Quais notas formam o acorde C° (Dó diminuto)?", op: "C - Eb - Gb - Bbb|C - Eb - Gb - Bb|C - E - G - Bb|C - Eb - G - A", c: "C - Eb - Gb - Bbb", d: "Tétrade diminuta: terças menores sobrepostas (7ª diminuta)." },
+    { n: 3, cat: "Tensões", q: "Qual nota é a 9ª maior de D?", op: "E|Eb|F#|C#", c: "E", d: "A 9ª maior é a 2ª maior uma oitava acima." },
+    { n: 3, cat: "Tensões", q: "Qual nota é a 11ª aumentada (#11) de F?", op: "B|Bb|C|C#", c: "B", d: "A 11ª justa de F é Bb; aumentando meio tom temos B." },
+    { n: 3, cat: "Tensões", q: "Qual nota é a 13ª maior de G?", op: "E|Eb|F|D#", c: "E", d: "A 13ª maior equivale à 6ª maior uma oitava acima." },
+    { n: 3, cat: "Modos Gregos", q: "Qual modo grego possui a 4ª aumentada (#4) como nota característica?", op: "Lídio|Dórico|Mixolídio|Frígio", c: "Lídio", d: "O modo Lídio é a escala maior com o 4º grau elevado." },
+    { n: 3, cat: "Modos Gregos", q: "Qual modo menor possui a 6ª maior como nota característica?", op: "Dórico|Eólio|Frígio|Lócrio", c: "Dórico", d: "Dórico = escala menor natural com a 6ª maior (ex: Ré Dórico usa Si natural)." },
+    { n: 3, cat: "Modos Gregos", q: "Qual modo maior possui a 7ª menor (b7), ideal para acordes dominantes?", op: "Mixolídio|Jônio|Lídio|Dórico", c: "Mixolídio", d: "Mixolídio = escala maior com a 7ª menor." },
+    { n: 3, cat: "Modos Gregos", q: "Qual modo menor possui a 2ª menor (b2) logo no início?", op: "Frígio|Dórico|Eólio|Lídio", c: "Frígio", d: "O modo Frígio tem sonoridade espanhola/flamenca pela b2." },
+    { n: 3, cat: "Modos Gregos", q: "Qual é o único modo grego que possui a 5ª diminuta (b5)?", op: "Lócrio|Frígio|Eólio|Mixolídio", c: "Lócrio", d: "O modo Lócrio gera o acorde meio-diminuto m7(b5) no I grau." },
+    { n: 3, cat: "Escalas Exóticas", q: "Quais graus da escala maior são omitidos na Pentatônica Maior?", op: "4º e 7º graus|2º e 6º graus|3º e 5º graus|2º e 7º graus", c: "4º e 7º graus", d: "Retira-se o trítono (4º e 7º) deixando apenas 5 notas." },
+    { n: 3, cat: "Escalas Exóticas", q: "Qual nota é adicionada à Pentatônica Menor para formar a Escala Blues?", op: "5ª diminuta (b5 / Blue Note)|7ª maior|2ª maior|6ª maior", c: "5ª diminuta (b5 / Blue Note)", d: "A b5 entre o 4º e o 5º grau cria a clássica Blue Note." },
+    { n: 3, cat: "Harmonia Avançada", q: "Qual é o dominante secundário V7/ii em C Maior?", op: "A7|D7|E7|G7", c: "A7", d: "O ii grau de C é Dm; o V7 de Dm é A7." },
+    { n: 3, cat: "Harmonia Avançada", q: "Qual acorde é o SubV7 (substituto tritônico) de G7?", op: "Db7|C#m7|B7|F7", c: "Db7", d: "O SubV7 fica a um trítono (3 tons) de distância do dominante original." },
+    { n: 3, cat: "Harmonia Avançada", q: "Usar o acorde Fm6 dentro de uma música em C Maior é um exemplo de:", op: "Empréstimo Modal|Modulação Direta|Cadência Plagal|Dominante Secundário", c: "Empréstimo Modal", d: "Fm6 vem emprestado do campo harmônico paralelo de C Menor (Eólio)." }
+  );
+
+  let niveisSelecionados = new Array(1);
+  let fase = 0;
+  let pontos = Number(localStorage.getItem("xp_total_tom_grau") || 0);
+  let pontosRodada = 0;
+  let trocas = 3;
+  let atual = null;
+  let acaoModal = null;
+  let usadas = new Set();
+  let musicaAtiva = true;
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function alternarMusica(ligada) {
+    musicaAtiva = ligada;
+    document.getElementById("chkMusicaHome").checked = ligada;
+    document.getElementById("chkMusicaGame").checked = ligada;
+    const bg = document.getElementById("bgMusic");
+    if (!bg) return;
+    if (musicaAtiva) {
+      bg.volume = 0.25;
+      bg.play().catch(() => {});
+    } else {
+      bg.pause();
+    }
+  }
+
+  function ativarCabrinha() {
+    const splash = document.getElementById("goatSplash");
+    if (!splash || splash.classList.contains("hide")) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const goat = document.getElementById("goatAudio");
+    if (goat) goat.play().catch(() => {});
+
+    const bg = document.getElementById("bgMusic");
+    if (bg && musicaAtiva) {
+      bg.volume = 0.25;
+      bg.play().catch(() => {});
+    }
+
+    splash.classList.add("hide");
+    setTimeout(() => splash.remove(), 550);
+  }
+
+  function tocarEfeitoAcerto() {
+    const notas = new Array(523.25, 659.25, 783.99, 1046.50);
+    notas.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.08);
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.08 + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.08);
+      osc.stop(audioCtx.currentTime + i * 0.08 + 0.3);
+    });
+  }
+
+  function tocarEfeitoErro() {
+    const freqs = new Array(220, 185);
+    freqs.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.18);
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime + i * 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + i * 0.18 + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.18);
+      osc.stop(audioCtx.currentTime + i * 0.18 + 0.35);
+    });
+  }
+  function calcularPatente(xp) {
+    if (xp < 1000) return "Aprendiz";
+    if (xp < 3500) return "Praticante";
+    if (xp < 8000) return "Músico";
+    if (xp < 15000) return "Harmonista";
+    return "Maestro";
+  }
+
+  function atualizarXpHome() {
+    const el = document.getElementById("homeXpDisplay");
+    if (el) el.innerText = "XP Salvo: " + pontos + " • " + calcularPatente(pontos);
+  }
+
+  function iniciarPartida() {
+    const escolhidos = new Array();
+    if (document.getElementById("chkIniciante").checked) escolhidos.push(1);
+    if (document.getElementById("chkIntermediario").checked) escolhidos.push(2);
+    if (document.getElementById("chkAvancado").checked) escolhidos.push(3);
+
+    if (escolhidos.length === 0) {
+      abrirModal("⚠️ Atenção", "Selecione pelo menos um nível para começar!", null);
+      return;
+    }
+
+    niveisSelecionados = escolhidos;
+    document.getElementById("startScreen").classList.remove("active");
+    document.getElementById("gameScreen").classList.add("active");
+    reiniciar();
+  }
+
+  function voltarMenu() {
+    atualizarXpHome();
+    document.getElementById("gameScreen").classList.remove("active");
+    document.getElementById("startScreen").classList.add("active");
+  }
+
+  function gerarIntervalo(nivel) {
+    const tons = Object.keys(tabela);
+    let mapaIndices = "1,3,7";
+    if (nivel === 2) mapaIndices = "0,2,4,10,11,12";
+    if (nivel === 3) mapaIndices = "5,6,8,9";
+    const listaIdx = mapaIndices.split(",");
+
+    let tonica, idxInt, perguntaTexto;
+    let tentativas = 0;
+
+    do {
+      tonica = tons.at(Math.floor(Math.random() * tons.length));
+      idxInt = Number(listaIdx.at(Math.floor(Math.random() * listaIdx.length)));
+      perguntaTexto = "Qual é a " + nomesInt.at(idxInt) + " de " + tonica + "?";
+      tentativas++;
+    } while (usadas.has(perguntaTexto) && tentativas < 80);
+
+    usadas.add(perguntaTexto);
+
+    const notasTonica = tabela[tonica].split("|");
+    const certa = notasTonica.at(idxInt);
+
+    const opcoes = new Array(certa);
+    while (opcoes.length < 4) {
+      const rand = notasPool.at(Math.floor(Math.random() * notasPool.length));
+      if (!opcoes.includes(rand)) opcoes.push(rand);
+    }
+    opcoes.sort(() => Math.random() - 0.5);
+
+    return { nivel: nivel, cat: "Intervalos", q: perguntaTexto, opcoes: opcoes, correta: certa, dica: dicasInt.at(idxInt) };
+  }
+
+  function novaPergunta() {
+    const nivelSorteado = niveisSelecionados.at(Math.floor(Math.random() * niveisSelecionados.length));
+    const disponiveisFixas = fixas.filter(item => item.n === nivelSorteado && !usadas.has(item.q));
+
+    if (Math.random() < 0.45 || disponiveisFixas.length === 0) {
+      return gerarIntervalo(nivelSorteado);
+    } else {
+      const item = disponiveisFixas.at(Math.floor(Math.random() * disponiveisFixas.length));
+      usadas.add(item.q);
+      const opcoes = item.op.split("|").sort(() => Math.random() - 0.5);
+      return { nivel: nivelSorteado, cat: item.cat, q: item.q, opcoes: opcoes, correta: item.c, dica: item.d };
+    }
+  }
+
+  function carregarTela() {
+    atual = novaPergunta();
+    document.getElementById("scoreDisplay").innerText = "XP: " + pontos;
+    document.getElementById("recordDisplay").innerText = calcularPatente(pontos);
+    document.getElementById("levelDisplay").innerText = "Questão " + (fase + 1) + " de 16";
+
+    const nomesNiveis = niveisSelecionados.map(n => n === 1 ? "Inic" : (n === 2 ? "Inter" : "Avanç"));
+    document.getElementById("activeModes").innerText = "Mix: " + nomesNiveis.join(" + ");
+
+    const badge = document.getElementById("levelBadge");
+    badge.className = "badge badge-" + atual.nivel;
+    badge.innerText = atual.nivel === 1 ? "Iniciante" : (atual.nivel === 2 ? "Intermediário" : "Avançado");
+    document.getElementById("catBadge").innerText = atual.cat;
+
+    document.getElementById("questionText").innerText = atual.q;
+
+    const container = document.getElementById("optionsContainer");
+    container.innerHTML = "";
+    const letras = "A,B,C,D".split(",");
+
+    atual.opcoes.forEach((opcao, i) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.dataset.val = opcao;
+
+      const spanLetra = document.createElement("span");
+      spanLetra.className = "option-letter";
+      spanLetra.innerText = letras.at(i);
+
+      const spanTexto = document.createElement("span");
+      spanTexto.innerText = opcao;
+
+      btn.appendChild(spanLetra);
+      btn.appendChild(spanTexto);
+      btn.onclick = () => responder(btn, opcao);
+      container.appendChild(btn);
+    });
+  }
+
+  function responder(btn, escolhida) {
+    const botoes = document.querySelectorAll(".option-btn");
+    botoes.forEach(b => b.disabled = true);
+
+    if (escolhida === atual.correta) {
+      btn.classList.add("correct");
+      tocarEfeitoAcerto();
+      const ganho = (fase + 1) * 100 * atual.nivel;
+      pontos += ganho;
+      pontosRodada += ganho;
+      localStorage.setItem("xp_total_tom_grau", pontos);
+
+      setTimeout(() => {
+        if (fase === 15) {
+          abrirModal("🏆 Rodada Completa!", "Você completou as 16 questões!\nGanho na rodada: +" + pontosRodada + " XP\nXP Total salvo: " + pontos + " XP", reiniciar);
+        } else {
+          fase++;
+          carregarTela();
+        }
+      }, 850);
+    } else {
+      btn.classList.add("wrong");
+      tocarEfeitoErro();
+      botoes.forEach(b => { if (b.dataset.val === atual.correta) b.classList.add("correct"); });
+      setTimeout(() => {
+        abrirModal("❌ Fim de Rodada", "A resposta correta era: " + atual.correta + ".\nSeu XP Total (" + pontos + " XP) continua salvo!", reiniciar);
+      }, 1200);
+    }
+  }
+
+  function cortarOpcoes() {
+    document.getElementById("btnCortar").disabled = true;
+    const botoes = Array.from(document.querySelectorAll(".option-btn"));
+    const erradas = botoes.filter(b => b.dataset.val !== atual.correta);
+    erradas.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.disabled = true);
+    abrirModal("✂️ Opções Cortadas", "Duas alternativas incorretas foram eliminadas!", null);
+  }
+
+  function mostrarDica() {
+    document.getElementById("btnDica").disabled = true;
+    abrirModal("💡 Dica Teórica", atual.dica, null);
+  }
+
+  function trocarPergunta() {
+    if (trocas > 0) {
+      trocas--;
+      document.getElementById("btnTrocar").innerText = "🔄 Trocar (" + trocas + ")";
+      if (trocas === 0) document.getElementById("btnTrocar").disabled = true;
+      carregarTela();
+    }
+  }
+
+  function abrirModal(titulo, texto, callback) {
+    document.getElementById("modalTitle").innerText = titulo;
+    document.getElementById("modalText").innerText = texto;
+    document.getElementById("modal").style.display = "flex";
+    acaoModal = callback;
+  }
+
+  function fecharModal() {
+    document.getElementById("modal").style.display = "none";
+    if (acaoModal) acaoModal();
+  }
+
+  function reiniciar() {
+    fase = 0;
+    pontosRodada = 0;
+    trocas = 3;
+    usadas.clear();
+    document.getElementById("btnCortar").disabled = false;
+    document.getElementById("btnDica").disabled = false;
+    document.getElementById("btnTrocar").disabled = false;
+    document.getElementById("btnTrocar").innerText = "🔄 Trocar (3)";
+    carregarTela();
+  }
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+
+  atualizarXpHome();
+</script>
+</body>
+</html>
