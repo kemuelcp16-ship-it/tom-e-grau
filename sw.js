@@ -1,8 +1,20 @@
-const CACHE_NAME = 'tom-e-grau-v4';
-const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png', './fundo.mp3', './bee.mp3');
+const CACHE_NAME = 'tom-e-grau-v5';
+const ASSETS = new Array(
+  '/tom-e-grau/',
+  '/tom-e-grau/index.html',
+  '/tom-e-grau/manifest.json',
+  '/tom-e-grau/icon.png',
+  '/tom-e-grau/fundo.mp3',
+  '/tom-e-grau/bee.mp3'
+);
 
 self.addEventListener('install', (e) => {
+  self.skipWaiting();
   e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(clients.claim());
 });
 
 self.addEventListener('fetch', (e) => {
