@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kemuelcp16_ship_it.twa",
+        "sha256_cert_fingerprints": ["DE:3D:F0:1D:03:3A:CB:11:CE:EA:9E:02:02:12:AD:67:69:24:3E:BB:51:B4:46:AF:7D:AA:DC:E5:45:46:91:30"]
+      }
+    }]
