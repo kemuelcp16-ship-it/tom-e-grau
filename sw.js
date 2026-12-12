@@ -1,11 +1,11 @@
-const CACHE_NAME = 'tom-e-grau-v6';
+const CACHE_NAME = 'tom-e-grau-v7';
 const ASSETS = new Array(
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.png',
-  '/fundo.mp3',
-  '/bee.mp3'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.png',
+  './fundo.mp3',
+  './bee.mp3'
 );
 
 self.addEventListener('install', (e) => {
